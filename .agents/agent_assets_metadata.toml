@@ -1,0 +1,8 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "JmcKjBw10twlfOm-nQhrg"
+uri = "file://luxury-interior-design-platform.md"
+type = "text"
+title = "Luxury Interior Design Platform — System Design Document"
