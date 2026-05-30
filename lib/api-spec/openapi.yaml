@@ -1,22 +1,35 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Luxury Interior Design Platform API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: designs
+    description: Interior design portfolio entries
+  - name: categories
+    description: Hierarchical design categories
+  - name: components
+    description: Furniture and material components
+  - name: requests
+    description: Consultation requests
+  - name: testimonials
+    description: Client testimonials
+  - name: blog
+    description: Blog posts
+  - name: wishlist
+    description: User wishlist
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,13 +37,858 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /designs:
+    get:
+      operationId: listDesigns
+      tags: [designs]
+      summary: List all published designs with filters
+      parameters:
+        - name: style
+          in: query
+          schema:
+            type: string
+        - name: room_type
+          in: query
+          schema:
+            type: string
+        - name: size
+          in: query
+          schema:
+            type: string
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: featured
+          in: query
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: per_page
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of designs
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DesignList"
+    post:
+      operationId: createDesign
+      tags: [designs]
+      summary: Create a new design
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DesignInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Design"
+
+  /designs/featured:
+    get:
+      operationId: listFeaturedDesigns
+      tags: [designs]
+      summary: Get featured designs for home page
+      responses:
+        "200":
+          description: Featured designs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Design"
+
+  /designs/stats:
+    get:
+      operationId: getDesignStats
+      tags: [designs]
+      summary: Aggregate stats (by style, room, size)
+      responses:
+        "200":
+          description: Design statistics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DesignStats"
+
+  /designs/{id}:
+    get:
+      operationId: getDesign
+      tags: [designs]
+      summary: Get a single design by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Design detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Design"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateDesign
+      tags: [designs]
+      summary: Update a design
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DesignUpdate"
+      responses:
+        "200":
+          description: Updated design
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Design"
+    delete:
+      operationId: deleteDesign
+      tags: [designs]
+      summary: Delete a design
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /categories:
+    get:
+      operationId: listCategories
+      tags: [categories]
+      summary: Get all categories (flat list with parent_id)
+      responses:
+        "200":
+          description: Categories
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Category"
+    post:
+      operationId: createCategory
+      tags: [categories]
+      summary: Create a category
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CategoryInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Category"
+
+  /components:
+    get:
+      operationId: listComponents
+      tags: [components]
+      summary: List design components/furniture items
+      parameters:
+        - name: category_id
+          in: query
+          schema:
+            type: integer
+        - name: design_id
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Components list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Component"
+    post:
+      operationId: createComponent
+      tags: [components]
+      summary: Create a component
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ComponentInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Component"
+
+  /requests:
+    get:
+      operationId: listConsultationRequests
+      tags: [requests]
+      summary: List all consultation requests (admin)
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Requests list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ConsultationRequest"
+    post:
+      operationId: submitConsultationRequest
+      tags: [requests]
+      summary: Submit a new consultation request
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ConsultationRequestInput"
+      responses:
+        "201":
+          description: Request submitted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConsultationRequest"
+
+  /requests/{id}:
+    get:
+      operationId: getConsultationRequest
+      tags: [requests]
+      summary: Get a consultation request by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Request detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConsultationRequest"
+    patch:
+      operationId: updateConsultationRequest
+      tags: [requests]
+      summary: Update request status
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ConsultationRequestUpdate"
+      responses:
+        "200":
+          description: Updated request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConsultationRequest"
+
+  /testimonials:
+    get:
+      operationId: listTestimonials
+      tags: [testimonials]
+      summary: List published testimonials
+      responses:
+        "200":
+          description: Testimonials
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Testimonial"
+    post:
+      operationId: createTestimonial
+      tags: [testimonials]
+      summary: Create a testimonial (admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TestimonialInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Testimonial"
+
+  /blog:
+    get:
+      operationId: listBlogPosts
+      tags: [blog]
+      summary: List published blog posts
+      responses:
+        "200":
+          description: Blog posts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/BlogPost"
+    post:
+      operationId: createBlogPost
+      tags: [blog]
+      summary: Create a blog post (admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BlogPostInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BlogPost"
+
+  /blog/{id}:
+    get:
+      operationId: getBlogPost
+      tags: [blog]
+      summary: Get a single blog post
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Blog post
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BlogPost"
+
+  /wishlist:
+    get:
+      operationId: getWishlist
+      tags: [wishlist]
+      summary: Get current session wishlist (design IDs)
+      responses:
+        "200":
+          description: Wishlist
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Wishlist"
+    post:
+      operationId: addToWishlist
+      tags: [wishlist]
+      summary: Add a design to wishlist
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WishlistItem"
+      responses:
+        "200":
+          description: Updated wishlist
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Wishlist"
+
+  /wishlist/{designId}:
+    delete:
+      operationId: removeFromWishlist
+      tags: [wishlist]
+      summary: Remove a design from wishlist
+      parameters:
+        - name: designId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Updated wishlist
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Wishlist"
+
 components:
   schemas:
     HealthStatus:
       type: object
+      required: [status]
       properties:
         status:
           type: string
-      required:
-        - status
 
+    Design:
+      type: object
+      required: [id, title, style, roomType, size, coverImage, images, isFeatured, isPublished, viewCount, createdAt]
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        slug:
+          type: string
+        description:
+          type: ["string", "null"]
+        style:
+          type: string
+          enum: [modern, classic, neo_classical, minimal, luxury]
+        roomType:
+          type: string
+          enum: [bedroom, reception, kitchen, bathroom, childrens_room, living_room, home_office]
+        size:
+          type: string
+          enum: [small, medium, large]
+        areaSqm:
+          type: ["number", "null"]
+        approximateCost:
+          type: ["number", "null"]
+        currency:
+          type: string
+        colorPalette:
+          type: array
+          items:
+            type: string
+        materials:
+          type: array
+          items:
+            type: string
+        coverImage:
+          type: string
+        images:
+          type: array
+          items:
+            type: string
+        videoUrl:
+          type: ["string", "null"]
+        tags:
+          type: array
+          items:
+            type: string
+        isFeatured:
+          type: boolean
+        isPublished:
+          type: boolean
+        viewCount:
+          type: integer
+        categoryId:
+          type: ["integer", "null"]
+        createdAt:
+          type: string
+
+    DesignInput:
+      type: object
+      required: [title, style, roomType, size, coverImage]
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        style:
+          type: string
+        roomType:
+          type: string
+        size:
+          type: string
+        areaSqm:
+          type: number
+        approximateCost:
+          type: number
+        currency:
+          type: string
+        colorPalette:
+          type: array
+          items:
+            type: string
+        materials:
+          type: array
+          items:
+            type: string
+        coverImage:
+          type: string
+        images:
+          type: array
+          items:
+            type: string
+        videoUrl:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+        isFeatured:
+          type: boolean
+        isPublished:
+          type: boolean
+        categoryId:
+          type: integer
+
+    DesignUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        style:
+          type: string
+        roomType:
+          type: string
+        size:
+          type: string
+        areaSqm:
+          type: number
+        approximateCost:
+          type: number
+        colorPalette:
+          type: array
+          items:
+            type: string
+        materials:
+          type: array
+          items:
+            type: string
+        coverImage:
+          type: string
+        images:
+          type: array
+          items:
+            type: string
+        videoUrl:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+        isFeatured:
+          type: boolean
+        isPublished:
+          type: boolean
+
+    DesignList:
+      type: object
+      required: [data, total, page, perPage]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Design"
+        total:
+          type: integer
+        page:
+          type: integer
+        perPage:
+          type: integer
+
+    DesignStats:
+      type: object
+      required: [totalDesigns, byStyle, byRoomType, bySize, totalRequests]
+      properties:
+        totalDesigns:
+          type: integer
+        byStyle:
+          type: array
+          items:
+            $ref: "#/components/schemas/StatCount"
+        byRoomType:
+          type: array
+          items:
+            $ref: "#/components/schemas/StatCount"
+        bySize:
+          type: array
+          items:
+            $ref: "#/components/schemas/StatCount"
+        totalRequests:
+          type: integer
+
+    StatCount:
+      type: object
+      required: [label, count]
+      properties:
+        label:
+          type: string
+        count:
+          type: integer
+
+    Category:
+      type: object
+      required: [id, name, slug]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        slug:
+          type: string
+        parentId:
+          type: ["integer", "null"]
+        icon:
+          type: ["string", "null"]
+        sortOrder:
+          type: integer
+
+    CategoryInput:
+      type: object
+      required: [name, slug]
+      properties:
+        name:
+          type: string
+        slug:
+          type: string
+        parentId:
+          type: integer
+        icon:
+          type: string
+        sortOrder:
+          type: integer
+
+    Component:
+      type: object
+      required: [id, name, categoryId]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: ["string", "null"]
+        price:
+          type: ["number", "null"]
+        materialType:
+          type: ["string", "null"]
+        dimensions:
+          type: ["string", "null"]
+        manufacturer:
+          type: ["string", "null"]
+        images:
+          type: array
+          items:
+            type: string
+        categoryId:
+          type: integer
+
+    ComponentInput:
+      type: object
+      required: [name, categoryId]
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        price:
+          type: number
+        materialType:
+          type: string
+        dimensions:
+          type: string
+        manufacturer:
+          type: string
+        images:
+          type: array
+          items:
+            type: string
+        categoryId:
+          type: integer
+
+    ConsultationRequest:
+      type: object
+      required: [id, name, phone, email, city, status, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        phone:
+          type: string
+        email:
+          type: string
+        city:
+          type: string
+        apartmentArea:
+          type: ["number", "null"]
+        designType:
+          type: ["string", "null"]
+        budget:
+          type: ["number", "null"]
+        numberOfRooms:
+          type: ["integer", "null"]
+        description:
+          type: ["string", "null"]
+        status:
+          type: string
+          enum: [new, under_review, contacted, completed]
+        createdAt:
+          type: string
+
+    ConsultationRequestInput:
+      type: object
+      required: [name, phone, email, city]
+      properties:
+        name:
+          type: string
+        phone:
+          type: string
+        email:
+          type: string
+        city:
+          type: string
+        apartmentArea:
+          type: number
+        designType:
+          type: string
+        budget:
+          type: number
+        numberOfRooms:
+          type: integer
+        description:
+          type: string
+
+    ConsultationRequestUpdate:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [new, under_review, contacted, completed]
+        adminNotes:
+          type: string
+
+    Testimonial:
+      type: object
+      required: [id, clientName, quote, rating]
+      properties:
+        id:
+          type: integer
+        clientName:
+          type: string
+        city:
+          type: ["string", "null"]
+        quote:
+          type: string
+        rating:
+          type: integer
+        avatarUrl:
+          type: ["string", "null"]
+
+    TestimonialInput:
+      type: object
+      required: [clientName, quote, rating]
+      properties:
+        clientName:
+          type: string
+        city:
+          type: string
+        quote:
+          type: string
+        rating:
+          type: integer
+        avatarUrl:
+          type: string
+
+    BlogPost:
+      type: object
+      required: [id, title, body, createdAt]
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        slug:
+          type: string
+        body:
+          type: string
+        coverImageUrl:
+          type: ["string", "null"]
+        isPublished:
+          type: boolean
+        publishedAt:
+          type: ["string", "null"]
+        viewCount:
+          type: integer
+        createdAt:
+          type: string
+
+    BlogPostInput:
+      type: object
+      required: [title, body]
+      properties:
+        title:
+          type: string
+        body:
+          type: string
+        coverImageUrl:
+          type: string
+        isPublished:
+          type: boolean
+
+    Wishlist:
+      type: object
+      required: [designIds]
+      properties:
+        designIds:
+          type: array
+          items:
+            type: integer
+
+    WishlistItem:
+      type: object
+      required: [designId]
+      properties:
+        designId:
+          type: integer

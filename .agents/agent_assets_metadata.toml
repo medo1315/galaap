@@ -1,5 +1,52 @@
 uploads = []
-generated = []
+
+[[generated]]
+id = "o5anJVjVexox-cwM2_R71"
+uri = "file://artifacts/interior-design/public/images/hero-1.png"
+type = "image"
+title = "Luxury modern living room"
+
+[[generated]]
+id = "JUBDCDPVZA55DWoSkHtkW"
+uri = "file://artifacts/interior-design/public/images/hero-2.png"
+type = "image"
+title = "Classic elegant bedroom"
+
+[[generated]]
+id = "XOLFL8o3o8BhF1H0zusPt"
+uri = "file://artifacts/interior-design/public/images/gallery-1.png"
+type = "image"
+title = "Neo-classical dining room"
+
+[[generated]]
+id = "vd_nqm4hDn9YlD9sWp_Gd"
+uri = "file://artifacts/interior-design/public/images/gallery-2.png"
+type = "image"
+title = "Minimalist luxury bathroom"
+
+[[generated]]
+id = "iq117sU548L4fJT353C2c"
+uri = "file://artifacts/interior-design/public/images/gallery-3.png"
+type = "image"
+title = "Luxury home office"
+
+[[generated]]
+id = "ffFdYOINVYncmSGUDeBjT"
+uri = "file://artifacts/interior-design/public/images/gallery-4.png"
+type = "image"
+title = "Modern luxury kitchen"
+
+[[generated]]
+id = "bKGFrgFYuZ4PhTt5acaQU"
+uri = "file://artifacts/interior-design/public/images/blog-1.png"
+type = "image"
+title = "Blog interior trends"
+
+[[generated]]
+id = "YN-ouekrUUkcr_7w_pZdC"
+uri = "file://artifacts/interior-design/public/images/blog-2.png"
+type = "image"
+title = "Blog lighting design"
 
 [[outputs]]
 id = "JmcKjBw10twlfOm-nQhrg"
