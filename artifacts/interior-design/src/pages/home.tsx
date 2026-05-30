@@ -7,63 +7,54 @@ import { DesignCard } from "@/components/ui/DesignCard";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useState, useEffect } from "react";
 import useEmblaCarousel from "embla-carousel-react";
-
-const HERO_SLIDES = [
-  {
-    image: "/images/hero-1.png",
-    title: "Timeless Elegance",
-    subtitle: "Modern Luxury Penthouse"
-  },
-  {
-    image: "/images/hero-2.png",
-    title: "Refined Living",
-    subtitle: "Classic Bedroom Suite"
-  }
-];
+import { useLanguage } from "@/contexts/LanguageContext";
 
 export default function Home() {
+  const { t, isRtl } = useLanguage();
+  const h = t.home;
+
   const { data: featuredDesigns, isLoading: isLoadingDesigns } = useListFeaturedDesigns();
   const { data: testimonials, isLoading: isLoadingTestimonials } = useListTestimonials();
-  
+
   const [currentSlide, setCurrentSlide] = useState(0);
-  
+
   useEffect(() => {
     const timer = setInterval(() => {
-      setCurrentSlide((prev) => (prev + 1) % HERO_SLIDES.length);
+      setCurrentSlide((prev) => (prev + 1) % h.slides.length);
     }, 6000);
     return () => clearInterval(timer);
-  }, []);
+  }, [h.slides.length]);
 
-  const [emblaRef, emblaApi] = useEmblaCarousel({ loop: true, align: "center" });
+  const [emblaRef] = useEmblaCarousel({ loop: true, align: "center", direction: isRtl ? "rtl" : "ltr" });
 
   return (
     <div className="flex flex-col w-full">
       {/* Hero Section */}
       <section className="relative h-[90vh] min-h-[600px] w-full overflow-hidden bg-secondary">
-        {HERO_SLIDES.map((slide, index) => (
-          <div 
+        {h.slides.map((slide, index) => (
+          <div
             key={index}
             className={`absolute inset-0 transition-opacity duration-1000 ${
               index === currentSlide ? "opacity-100 z-10" : "opacity-0 z-0"
             }`}
           >
             <div className="absolute inset-0 bg-black/30 z-10" />
-            <img 
-              src={slide.image} 
+            <img
+              src={`/images/hero-${index + 1}.png`}
               alt={slide.title}
               className="w-full h-full object-cover"
             />
             <div className="absolute inset-0 flex items-center justify-center z-20">
               <div className="text-center text-white space-y-6 max-w-3xl px-4">
-                <motion.span 
+                <motion.span
                   initial={{ opacity: 0, y: 20 }}
                   animate={index === currentSlide ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
                   transition={{ duration: 0.6, delay: 0.2 }}
-                  className="text-primary font-medium tracking-[0.2em] uppercase text-sm"
+                  className="text-primary font-medium tracking-[0.2em] uppercase text-sm block"
                 >
                   {slide.subtitle}
                 </motion.span>
-                <motion.h1 
+                <motion.h1
                   initial={{ opacity: 0, y: 20 }}
                   animate={index === currentSlide ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
                   transition={{ duration: 0.6, delay: 0.4 }}
@@ -75,16 +66,16 @@ export default function Home() {
             </div>
           </div>
         ))}
-        
-        <div className="absolute bottom-8 right-8 z-30 flex gap-4">
-          <button 
-            onClick={() => setCurrentSlide((prev) => (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length)}
+
+        <div className={`absolute bottom-8 z-30 flex gap-4 ${isRtl ? "left-8" : "right-8"}`}>
+          <button
+            onClick={() => setCurrentSlide((prev) => (prev - 1 + h.slides.length) % h.slides.length)}
             className="w-12 h-12 rounded-full border border-white/30 flex items-center justify-center text-white hover:bg-white hover:text-secondary transition-colors"
           >
             <ChevronLeft className="w-5 h-5" />
           </button>
-          <button 
-            onClick={() => setCurrentSlide((prev) => (prev + 1) % HERO_SLIDES.length)}
+          <button
+            onClick={() => setCurrentSlide((prev) => (prev + 1) % h.slides.length)}
             className="w-12 h-12 rounded-full border border-white/30 flex items-center justify-center text-white hover:bg-white hover:text-secondary transition-colors"
           >
             <ChevronRight className="w-5 h-5" />
@@ -96,23 +87,26 @@ export default function Home() {
       <section className="py-24 md:py-32 px-4 md:px-8 bg-background">
         <div className="container mx-auto max-w-4xl text-center space-y-8">
           <h2 className="font-serif text-3xl md:text-5xl text-foreground font-medium leading-tight">
-            Curating spaces that echo the poetry of luxury and the quiet confidence of architectural mastery.
+            {h.philosophyHeading}
           </h2>
           <p className="text-muted-foreground text-lg md:text-xl leading-relaxed max-w-2xl mx-auto">
-            Maison Élite transforms exclusive residences across the MENA region into bespoke sanctuaries. Every texture, shadow, and line is intentionally crafted.
+            {h.philosophyBody}
           </p>
         </div>
       </section>
 
       {/* Style Categories Strip */}
       <section className="border-y border-border overflow-hidden bg-background">
-        <div className="flex items-center whitespace-nowrap py-6 overflow-x-auto no-scrollbar mask-edges">
-          {["Modern", "Classic", "Neo-Classical", "Minimal", "Luxury"].map((style, i) => (
+        <div className="flex items-center whitespace-nowrap py-6 overflow-x-auto no-scrollbar">
+          {h.styles.map((style, i) => (
             <div key={style} className="flex items-center">
-              <Link href={`/gallery?style=${style.toLowerCase().replace('-', '_')}`} className="text-2xl md:text-4xl font-serif px-8 md:px-16 text-muted-foreground hover:text-primary transition-colors uppercase tracking-widest font-medium">
+              <Link
+                href={`/gallery?style=${h.styleKeys[i]}`}
+                className="text-2xl md:text-4xl font-serif px-8 md:px-16 text-muted-foreground hover:text-primary transition-colors uppercase tracking-widest font-medium"
+              >
                 {style}
               </Link>
-              {i < 4 && <span className="text-primary text-xl">✦</span>}
+              {i < h.styles.length - 1 && <span className="text-primary text-xl">✦</span>}
             </div>
           ))}
         </div>
@@ -123,12 +117,15 @@ export default function Home() {
         <div className="container mx-auto">
           <div className="flex justify-between items-end mb-16">
             <div className="space-y-4 max-w-lg">
-              <span className="text-primary font-medium tracking-[0.2em] uppercase text-sm">Selected Works</span>
-              <h2 className="font-serif text-4xl md:text-5xl text-foreground font-medium">Featured Portfolios</h2>
+              <span className="text-primary font-medium tracking-[0.2em] uppercase text-sm">{h.selectedWorks}</span>
+              <h2 className="font-serif text-4xl md:text-5xl text-foreground font-medium">{h.featuredPortfolios}</h2>
             </div>
-            <Link href="/gallery" className="hidden md:flex items-center gap-2 text-foreground font-medium hover:text-primary transition-colors group pb-2">
-              <span className="uppercase tracking-widest text-sm">View All Projects</span>
-              <ArrowRight className="w-4 h-4 transform group-hover:translate-x-1 transition-transform" />
+            <Link
+              href="/gallery"
+              className="hidden md:flex items-center gap-2 text-foreground font-medium hover:text-primary transition-colors group pb-2"
+            >
+              <span className="uppercase tracking-widest text-sm">{h.viewAllProjects}</span>
+              <ArrowRight className={`w-4 h-4 transform group-hover:translate-x-1 transition-transform ${isRtl ? "rotate-180" : ""}`} />
             </Link>
           </div>
 
@@ -147,14 +144,14 @@ export default function Home() {
               ))
             ) : (
               <div className="col-span-full py-12 text-center text-muted-foreground">
-                No featured designs available at the moment.
+                {h.noFeatured}
               </div>
             )}
           </div>
-          
+
           <div className="mt-12 flex justify-center md:hidden">
             <Button asChild variant="outline" className="rounded-sm font-medium tracking-wide uppercase text-xs h-12 px-8">
-              <Link href="/gallery">View All Projects</Link>
+              <Link href="/gallery">{h.viewAllProjects}</Link>
             </Button>
           </div>
         </div>
@@ -164,10 +161,10 @@ export default function Home() {
       <section className="py-24 md:py-32 px-4 bg-[#F2F0EB] dark:bg-secondary border-t border-border">
         <div className="container mx-auto max-w-6xl">
           <div className="text-center mb-16 space-y-4">
-            <span className="text-primary font-medium tracking-[0.2em] uppercase text-sm">Client Voices</span>
-            <h2 className="font-serif text-4xl text-foreground font-medium">Words of Esteem</h2>
+            <span className="text-primary font-medium tracking-[0.2em] uppercase text-sm">{h.clientVoices}</span>
+            <h2 className="font-serif text-4xl text-foreground font-medium">{h.wordsOfEsteem}</h2>
           </div>
-          
+
           {isLoadingTestimonials ? (
             <div className="flex justify-center"><Skeleton className="h-64 w-full max-w-2xl rounded-sm" /></div>
           ) : testimonials && testimonials.length > 0 ? (
@@ -194,7 +191,7 @@ export default function Home() {
               </div>
             </div>
           ) : (
-            <div className="text-center text-muted-foreground py-12">No testimonials available.</div>
+            <div className="text-center text-muted-foreground py-12">{h.noTestimonials}</div>
           )}
         </div>
       </section>
@@ -204,13 +201,13 @@ export default function Home() {
         <div className="absolute inset-0 bg-[url('/images/hero-1.png')] opacity-10 bg-cover bg-center mix-blend-overlay" />
         <div className="relative z-10 space-y-8 max-w-3xl">
           <h2 className="font-serif text-4xl md:text-6xl font-medium leading-tight">
-            Begin the transformation of your space.
+            {h.ctaHeading}
           </h2>
           <p className="text-secondary-foreground/70 text-lg max-w-xl mx-auto">
-            Schedule a private consultation with our principal designers to discuss your vision and our approach.
+            {h.ctaBody}
           </p>
           <Button asChild size="lg" className="rounded-sm mt-8 h-14 px-10 text-sm font-medium tracking-widest uppercase">
-            <Link href="/consultation">Book a Consultation</Link>
+            <Link href="/consultation">{h.ctaButton}</Link>
           </Button>
         </div>
       </section>

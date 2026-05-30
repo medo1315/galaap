@@ -4,16 +4,20 @@ import { useListDesigns } from "@workspace/api-client-react";
 import { DesignCard } from "@/components/ui/DesignCard";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
+import { useLanguage } from "@/contexts/LanguageContext";
 
-const STYLES = ["all", "modern", "classic", "neo_classical", "minimal", "luxury"];
-const ROOMS = ["all", "bedroom", "reception", "kitchen", "bathroom", "living_room", "home_office"];
+const STYLE_KEYS = ["all", "modern", "classic", "neo_classical", "minimal", "luxury"] as const;
+const ROOM_KEYS = ["all", "bedroom", "reception", "kitchen", "bathroom", "living_room", "home_office"] as const;
 
 export default function Gallery() {
+  const { t } = useLanguage();
+  const g = t.gallery;
+
   const [styleFilter, setStyleFilter] = useState("all");
   const [roomFilter, setRoomFilter] = useState("all");
   const [page, setPage] = useState(1);
-  
-  const queryParams: any = { page, per_page: 12 };
+
+  const queryParams: Record<string, string | number> = { page, per_page: 12 };
   if (styleFilter !== "all") queryParams.style = styleFilter;
   if (roomFilter !== "all") queryParams.room_type = roomFilter;
 
@@ -23,40 +27,41 @@ export default function Gallery() {
     <div className="min-h-screen bg-background pt-24 pb-32">
       <div className="container mx-auto px-4 md:px-8">
         <div className="max-w-3xl space-y-4 mb-16">
-          <h1 className="font-serif text-5xl md:text-6xl font-medium text-foreground">Portfolio</h1>
-          <p className="text-muted-foreground text-lg max-w-2xl leading-relaxed">
-            Explore our curated collection of bespoke luxury interiors. Each space is a unique expression of architectural intent and refined taste.
-          </p>
+          <h1 className="font-serif text-5xl md:text-6xl font-medium text-foreground">{g.heading}</h1>
+          <p className="text-muted-foreground text-lg max-w-2xl leading-relaxed">{g.description}</p>
         </div>
 
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 mb-12">
+          {/* Style filters */}
           <div className="flex flex-wrap gap-2">
-            {STYLES.map((s) => (
+            {STYLE_KEYS.map((s) => (
               <button
                 key={s}
                 onClick={() => { setStyleFilter(s); setPage(1); }}
                 className={`px-4 py-2 text-xs font-medium uppercase tracking-widest rounded-sm transition-colors ${
-                  styleFilter === s 
-                    ? "bg-secondary text-secondary-foreground" 
+                  styleFilter === s
+                    ? "bg-secondary text-secondary-foreground"
                     : "bg-muted text-muted-foreground hover:bg-secondary/10 hover:text-foreground"
                 }`}
               >
-                {s.replace('_', ' ')}
+                {g.styles[s]}
               </button>
             ))}
           </div>
+
+          {/* Room filters */}
           <div className="flex flex-wrap gap-2">
-            {ROOMS.map((r) => (
+            {ROOM_KEYS.map((r) => (
               <button
                 key={r}
                 onClick={() => { setRoomFilter(r); setPage(1); }}
                 className={`px-4 py-2 text-xs font-medium uppercase tracking-widest rounded-sm transition-colors ${
-                  roomFilter === r 
-                    ? "bg-primary text-primary-foreground" 
+                  roomFilter === r
+                    ? "bg-primary text-primary-foreground"
                     : "bg-transparent border border-border text-muted-foreground hover:border-primary hover:text-primary"
                 }`}
               >
-                {r.replace('_', ' ')}
+                {g.rooms[r]}
               </button>
             ))}
           </div>
@@ -77,14 +82,14 @@ export default function Gallery() {
             ))
           ) : (
             <div className="col-span-full py-24 text-center border border-dashed border-border rounded-sm">
-              <h3 className="font-serif text-2xl mb-2 text-foreground">No Projects Found</h3>
-              <p className="text-muted-foreground">Adjust your filters to see more results.</p>
-              <Button 
-                variant="outline" 
+              <h3 className="font-serif text-2xl mb-2 text-foreground">{g.noResults}</h3>
+              <p className="text-muted-foreground">{g.noResultsHint}</p>
+              <Button
+                variant="outline"
                 className="mt-6 uppercase tracking-widest text-xs rounded-sm"
                 onClick={() => { setStyleFilter("all"); setRoomFilter("all"); }}
               >
-                Clear Filters
+                {g.clearFilters}
               </Button>
             </div>
           )}
@@ -98,10 +103,10 @@ export default function Gallery() {
               onClick={() => setPage((p) => Math.max(1, p - 1))}
               className="rounded-sm uppercase tracking-widest text-xs"
             >
-              Previous
+              {g.previous}
             </Button>
             <span className="flex items-center px-4 font-medium text-sm">
-              {page} / {Math.ceil(designList.total / designList.perPage)}
+              {page} {g.showing} {Math.ceil(designList.total / designList.perPage)}
             </span>
             <Button
               variant="outline"
@@ -109,7 +114,7 @@ export default function Gallery() {
               onClick={() => setPage((p) => p + 1)}
               className="rounded-sm uppercase tracking-widest text-xs"
             >
-              Next
+              {g.next}
             </Button>
           </div>
         )}

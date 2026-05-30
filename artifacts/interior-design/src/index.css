@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@300;400;500;600&family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap');
 @import "tailwindcss";
 @import "tw-animate-css";
 @plugin "@tailwindcss/typography";
@@ -51,8 +51,8 @@
 }
 
 :root {
-  --background: 36 33% 97%; /* #FAF8F5 */
-  --foreground: 231 28% 14%; /* #1A1A2E */
+  --background: 36 33% 97%;
+  --foreground: 231 28% 14%;
   
   --border: 36 15% 85%;
   --input: 36 15% 85%;
@@ -66,10 +66,10 @@
   --popover-foreground: 231 28% 14%;
   --popover-border: 36 15% 90%;
   
-  --primary: 40 46% 61%; /* #C8A96E */
+  --primary: 40 46% 61%;
   --primary-foreground: 0 0% 100%;
   
-  --secondary: 231 28% 14%; /* Deep charcoal */
+  --secondary: 231 28% 14%;
   --secondary-foreground: 36 33% 97%;
   
   --muted: 36 20% 92%;
@@ -85,12 +85,12 @@
   --app-font-serif: 'Cormorant Garamond', serif;
   --app-font-mono: Menlo, monospace;
   
-  --radius: 0.125rem; /* 2px */
+  --radius: 0.125rem;
 }
 
 .dark {
-  --background: 231 28% 14%; /* #1A1A2E */
-  --foreground: 36 33% 97%; /* #FAF8F5 */
+  --background: 231 28% 14%;
+  --foreground: 36 33% 97%;
   
   --border: 231 20% 25%;
   --input: 231 20% 25%;
@@ -130,4 +130,15 @@
   h1, h2, h3, h4, h5, h6 {
     @apply font-serif;
   }
+}
+
+/* Arabic RTL font override */
+:root[lang="ar"] {
+  --app-font-sans: 'Noto Naskh Arabic', 'Inter', sans-serif;
+  --app-font-serif: 'Noto Naskh Arabic', 'Cormorant Garamond', serif;
+}
+
+/* RTL layout utilities */
+[dir="rtl"] .no-scrollbar {
+  direction: rtl;
 }

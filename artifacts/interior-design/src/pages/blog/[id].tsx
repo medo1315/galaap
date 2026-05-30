@@ -2,13 +2,17 @@ import { useRoute, Link } from "wouter";
 import { useGetBlogPost, getGetBlogPostQueryKey } from "@workspace/api-client-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ArrowLeft } from "lucide-react";
+import { useLanguage } from "@/contexts/LanguageContext";
+import { cn } from "@/lib/utils";
 
 export default function BlogPost() {
   const [, params] = useRoute("/blog/:id");
   const postId = params?.id ? parseInt(params.id) : 0;
-  
-  const { data: post, isLoading } = useGetBlogPost(postId, { 
-    query: { enabled: !!postId, queryKey: getGetBlogPostQueryKey(postId) } 
+  const { t, lang, isRtl } = useLanguage();
+  const bp = t.blogPost;
+
+  const { data: post, isLoading } = useGetBlogPost(postId, {
+    query: { enabled: !!postId, queryKey: getGetBlogPostQueryKey(postId) }
   });
 
   if (isLoading) {
@@ -32,9 +36,9 @@ export default function BlogPost() {
   if (!post) {
     return (
       <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4">
-        <h1 className="font-serif text-4xl mb-4">Article Not Found</h1>
+        <h1 className="font-serif text-4xl mb-4">{bp.notFound}</h1>
         <Link href="/blog" className="text-primary hover:underline uppercase tracking-widest text-sm font-medium">
-          Return to Journal
+          {bp.returnToJournal}
         </Link>
       </div>
     );
@@ -44,32 +48,36 @@ export default function BlogPost() {
     <article className="min-h-screen bg-background pb-32">
       {post.coverImageUrl && (
         <div className="w-full h-[50vh] md:h-[70vh] relative bg-muted">
-          <img 
-            src={post.coverImageUrl} 
-            alt={post.title} 
-            className="w-full h-full object-cover"
-          />
+          <img src={post.coverImageUrl} alt={post.title} className="w-full h-full object-cover" />
           <div className="absolute inset-0 bg-gradient-to-t from-background to-transparent" />
         </div>
       )}
-      
+
       <div className="container mx-auto max-w-3xl px-4 -mt-32 relative z-10">
         <div className="mb-12">
-          <Link href="/blog" className="text-foreground hover:text-primary flex items-center gap-2 text-sm font-medium tracking-widest uppercase transition-colors mb-8 inline-flex bg-background/80 backdrop-blur px-4 py-2 rounded-sm border border-border">
-            <ArrowLeft className="w-4 h-4" /> Back to Journal
+          <Link
+            href="/blog"
+            className="text-foreground hover:text-primary flex items-center gap-2 text-sm font-medium tracking-widest uppercase transition-colors mb-8 inline-flex bg-background/80 backdrop-blur px-4 py-2 rounded-sm border border-border"
+          >
+            <ArrowLeft className={cn("w-4 h-4", isRtl && "rotate-180")} />
+            {bp.backToJournal}
           </Link>
-          
+
           <div className="flex items-center gap-4 text-xs font-medium uppercase tracking-widest text-primary mb-6">
-            <span>{post.publishedAt ? new Date(post.publishedAt).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) : 'Draft'}</span>
+            <span>
+              {post.publishedAt
+                ? new Date(post.publishedAt).toLocaleDateString(lang === "ar" ? "ar-AE" : "en-US", { month: "long", day: "numeric", year: "numeric" })
+                : t.blog.draft}
+            </span>
             <span className="w-1 h-1 bg-border rounded-full" />
-            <span>Editorial</span>
+            <span>{bp.editorial}</span>
           </div>
-          
+
           <h1 className="font-serif text-4xl md:text-5xl lg:text-6xl font-medium text-foreground leading-tight">
             {post.title}
           </h1>
         </div>
-        
+
         <div className="prose prose-neutral dark:prose-invert prose-lg max-w-none prose-headings:font-serif prose-headings:font-medium prose-p:leading-relaxed">
           {post.body.split('\n\n').map((paragraph, i) => (
             <p key={i}>{paragraph}</p>
