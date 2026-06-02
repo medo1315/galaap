@@ -4,6 +4,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { ArrowLeft } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { cn } from "@/lib/utils";
+import { motion } from "framer-motion";
+import { ScrollReveal } from "@/components/ui/Animations";
 
 export default function BlogPost() {
   const [, params] = useRoute("/blog/:id");
@@ -47,19 +49,29 @@ export default function BlogPost() {
   return (
     <article className="min-h-screen bg-background pb-32">
       {post.coverImageUrl && (
-        <div className="w-full h-[50vh] md:h-[70vh] relative bg-muted">
+        <motion.div
+          className="w-full h-[50vh] md:h-[70vh] relative bg-muted overflow-hidden"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.6 }}
+        >
           <img src={post.coverImageUrl} alt={post.title} className="w-full h-full object-cover" />
-          <div className="absolute inset-0 bg-gradient-to-t from-background to-transparent" />
-        </div>
+          <div className="absolute inset-0 bg-gradient-to-t from-background via-background/20 to-transparent" />
+        </motion.div>
       )}
 
       <div className="container mx-auto max-w-3xl px-4 -mt-32 relative z-10">
-        <div className="mb-12">
+        <motion.div
+          className="mb-12"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.2 }}
+        >
           <Link
             href="/blog"
-            className="text-foreground hover:text-primary flex items-center gap-2 text-sm font-medium tracking-widest uppercase transition-colors mb-8 inline-flex bg-background/80 backdrop-blur px-4 py-2 rounded-sm border border-border"
+            className="text-foreground hover:text-primary flex items-center gap-2 text-sm font-medium tracking-widest uppercase transition-colors mb-8 inline-flex bg-background/80 dark:bg-card/80 backdrop-blur px-4 py-2 rounded-sm border border-border group"
           >
-            <ArrowLeft className={cn("w-4 h-4", isRtl && "rotate-180")} />
+            <ArrowLeft className={cn("w-4 h-4 group-hover:-translate-x-1 transition-transform", isRtl && "rotate-180")} />
             {bp.backToJournal}
           </Link>
 
@@ -69,20 +81,29 @@ export default function BlogPost() {
                 ? new Date(post.publishedAt).toLocaleDateString(lang === "ar" ? "ar-AE" : "en-US", { month: "long", day: "numeric", year: "numeric" })
                 : t.blog.draft}
             </span>
-            <span className="w-1 h-1 bg-border rounded-full" />
+            <span className="w-1 h-1 bg-primary/40 rounded-full" />
             <span>{bp.editorial}</span>
           </div>
 
           <h1 className="font-serif text-4xl md:text-5xl lg:text-6xl font-medium text-foreground leading-tight">
             {post.title}
           </h1>
+        </motion.div>
+
+        {/* Decorative divider before content */}
+        <div className="mb-12 flex items-center gap-4">
+          <div className="flex-1 h-px bg-gradient-to-r from-transparent via-section-divider to-transparent dark:via-border" />
+          <span className="text-primary text-xs">◆</span>
+          <div className="flex-1 h-px bg-gradient-to-r from-transparent via-section-divider to-transparent dark:via-border" />
         </div>
 
-        <div className="prose prose-neutral dark:prose-invert prose-lg max-w-none prose-headings:font-serif prose-headings:font-medium prose-p:leading-relaxed">
-          {post.body.split('\n\n').map((paragraph, i) => (
-            <p key={i}>{paragraph}</p>
-          ))}
-        </div>
+        <ScrollReveal>
+          <div className="prose prose-neutral dark:prose-invert prose-lg max-w-none prose-headings:font-serif prose-headings:font-medium prose-p:leading-relaxed prose-p:text-muted-foreground">
+            {post.body.split('\n\n').map((paragraph, i) => (
+              <p key={i}>{paragraph}</p>
+            ))}
+          </div>
+        </ScrollReveal>
       </div>
     </article>
   );

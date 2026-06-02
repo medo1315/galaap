@@ -46,6 +46,14 @@ export const translations = {
       ctaBody:
         "Schedule a private consultation with our principal designers to discuss your vision and our approach.",
       ctaButton: "Book a Consultation",
+      statsProjects: "Projects Completed",
+      statsYears: "Years Experience",
+      statsSatisfaction: "Client Satisfaction",
+      statsTeam: "Expert Designers",
+      transformationLabel: "Transformations",
+      transformationHeading: "See the Difference",
+      before: "Before",
+      after: "After",
     },
     gallery: {
       heading: "Portfolio",
@@ -75,6 +83,7 @@ export const translations = {
       previous: "Previous",
       next: "Next",
       showing: "of",
+      view: "View",
     },
     design: {
       backToGallery: "Back to Gallery",
@@ -268,6 +277,14 @@ export const translations = {
       ctaBody:
         "احجز استشارة خاصة مع كبار مصممينا لمناقشة رؤيتك ومنهجنا في التصميم.",
       ctaButton: "احجز استشارة",
+      statsProjects: "مشروع مكتمل",
+      statsYears: "سنوات خبرة",
+      statsSatisfaction: "رضا العملاء",
+      statsTeam: "مصمم محترف",
+      transformationLabel: "التحولات",
+      transformationHeading: "شاهد الفرق",
+      before: "قبل",
+      after: "بعد",
     },
     gallery: {
       heading: "المعرض",
@@ -297,6 +314,7 @@ export const translations = {
       previous: "السابق",
       next: "التالي",
       showing: "من",
+      view: "عرض",
     },
     design: {
       backToGallery: "العودة إلى المعرض",
@@ -446,4 +464,4 @@ export const translations = {
   },
 } as const;
 
-export type Translations = (typeof translations)["en"];
+export type Translations = (typeof translations)["en"] | (typeof translations)["ar"];
