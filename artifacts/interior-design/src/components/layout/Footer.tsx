@@ -2,6 +2,7 @@ import { Link } from "wouter";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { motion } from "framer-motion";
 import { ScrollReveal } from "@/components/ui/Animations";
+import { Logo } from "@/components/ui/Logo";
 
 export function Footer() {
   const { t } = useLanguage();
@@ -17,14 +18,8 @@ export function Footer() {
 
       <div className="container mx-auto px-4 md:px-8 grid grid-cols-1 md:grid-cols-4 gap-12 relative">
         <ScrollReveal direction="up" className="space-y-4 md:col-span-2">
-          <motion.h2
-            className="font-serif text-2xl font-medium"
-            whileHover={{ scale: 1.02 }}
-            transition={{ duration: 0.3 }}
-          >
-            Maison Élite
-          </motion.h2>
-          <p className="text-secondary-foreground/70 max-w-sm leading-relaxed text-sm">
+          <Logo size="sm" className="mb-2" />
+          <p className="text-secondary-foreground/70 dark:text-muted-foreground max-w-sm leading-relaxed text-sm">
             {f.tagline}
           </p>
           {/* Decorative line */}

@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { Logo } from "@/components/ui/Logo";
 
 export function SplashScreen({ onComplete }: { onComplete: () => void }) {
   const [phase, setPhase] = useState<"logo" | "reveal" | "done">("logo");
@@ -17,7 +18,7 @@ export function SplashScreen({ onComplete }: { onComplete: () => void }) {
     <AnimatePresence>
       {phase !== "done" && (
         <motion.div
-          className="fixed inset-0 z-[9999] flex items-center justify-center bg-secondary"
+          className="fixed inset-0 z-[9999] flex items-center justify-center bg-secondary dark:bg-background"
           exit={{ opacity: 0 }}
           transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
         >
@@ -30,31 +31,28 @@ export function SplashScreen({ onComplete }: { onComplete: () => void }) {
             />
           </div>
 
-          <div className="relative flex flex-col items-center gap-6">
+          <div className="relative flex flex-col items-center gap-8">
             {/* Logo reveal */}
             <motion.div
               initial={{ opacity: 0, scale: 0.8, filter: "blur(20px)" }}
               animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
               transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }}
             >
-              <h1 className="font-serif text-4xl md:text-6xl text-secondary-foreground font-medium tracking-tight">
-                Maison Élite
-              </h1>
+              <Logo size="xl" className="text-secondary-foreground dark:text-foreground" />
             </motion.div>
 
-            {/* Tagline */}
             <motion.p
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.8 }}
               className="text-primary text-xs md:text-sm tracking-[0.4em] uppercase font-medium"
             >
-              Luxury Interior Design
+              Modern • Classic • 3D Design
             </motion.p>
 
             {/* Loading bar */}
             <motion.div
-              className="w-40 h-[1px] bg-secondary-foreground/10 mt-6 overflow-hidden rounded-full"
+              className="w-40 h-[1px] bg-secondary-foreground/10 dark:bg-foreground/10 mt-4 overflow-hidden rounded-full"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.5 }}

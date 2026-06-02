@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 import { useGetWishlist } from "@workspace/api-client-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
+import { Logo } from "@/components/ui/Logo";
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -43,12 +44,7 @@ export function Navbar() {
       >
         <div className="container mx-auto px-4 md:px-8 h-20 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2 group">
-            <motion.span
-              className="font-serif text-2xl font-medium tracking-tight text-foreground group-hover:text-primary transition-colors duration-300"
-              whileHover={{ scale: 1.02 }}
-            >
-              Maison Élite
-            </motion.span>
+            <Logo size="md" className="group-hover:opacity-90 transition-opacity duration-300" />
           </Link>
 
           <div className="hidden md:flex items-center gap-8">

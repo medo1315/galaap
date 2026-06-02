@@ -14,6 +14,7 @@ import { ArrowLeft, ArrowRight, CheckCircle2, Sparkles } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { cn } from "@/lib/utils";
 import { ParticleField } from "@/components/ui/ParticleField";
+import { Logo } from "@/components/ui/Logo";
 
 export default function Consultation() {
   const { t, isRtl } = useLanguage();
@@ -82,8 +83,8 @@ export default function Consultation() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}
         >
-          <Link href="/" className="font-serif text-2xl font-medium tracking-tight hover:text-primary transition-colors">
-            Maison Élite
+          <Link href="/">
+            <Logo size="sm" className="hover:opacity-80 transition-opacity" />
           </Link>
         </motion.div>
 
